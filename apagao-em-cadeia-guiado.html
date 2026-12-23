@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apagão em cadeia guiado</title>
+<meta name="claude:search" content="Simulação interativa em vista isométrica de um ataque de cibersegurança à cadeia de fornecimento. A pessoa avança por oito capítulos, escolhe fornecedores comprometidos, escala e defesas, liga ou desliga a IA, faz um desafio de defesa com duas medidas, e vê as luzes dos edifícios apagarem-se em cascata ao longo de 96 horas. Fundo verde-petróleo noturno com coral. Também: supply chain attack, efeito dominó, apagão digital.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b3038;--deep:#07242b;--ink:#f3f1e4;--soft:#b5d0cd;--line:#2f626a;--hot:#ff6b5c;--lit:#ffe7a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:21px}p{margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,40px)}
+button{font:600 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--soft)}:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--deep)}
+a{color:var(--lit)}.soft{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding-block:20px 12px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#app{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:36px}
+#stage{position:relative;background:var(--deep);border-radius:10px;overflow:hidden}
+#cv{display:block;width:100%;height:clamp(350px,54vh,580px);touch-action:pan-y;cursor:grab}
+#read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;padding:14px 16px 0;min-height:104px}
+#pct{font-size:50px;font-weight:700;min-width:2.1em}#stat{font-weight:600;font-size:18px}#cap{line-height:1.35}
+#view{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}#view button{padding:8px 12px}#view button:not([aria-pressed=true]){background:var(--deep)}
+#time{padding:12px 16px 14px;border-top:1px solid var(--line)}
+#curve{display:block;width:100%;height:58px}
+#t{width:100%;height:32px;margin:0;accent-color:var(--hot);display:block}
+#time .row{align-items:center;margin-top:6px}#clock{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+#play{background:var(--hot);border-color:var(--hot);color:#2a0905;min-width:104px}
+#side{display:grid;gap:22px;align-content:start}#side h2{font-size:22px;margin-bottom:8px}
+#side p{font-size:15px;margin-bottom:10px}
+#sup button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#2a0905}
+#ai [aria-pressed=true]:first-child{background:var(--hot);border-color:var(--hot);color:#2a0905}#ai [aria-pressed=true]:last-child{background:#9fdcff;border-color:#9fdcff}
+.sw{display:grid;gap:8px}.sw button{text-align:left;font-weight:600}.sw span{display:block;font-weight:400;font-size:14px;line-height:1.35;margin-top:2px}
+#info{border-top:1px solid var(--line);padding-top:12px;min-height:76px;font-size:15px}
+[hidden]{display:none!important}button:disabled{opacity:.45;cursor:default}
+#side #ch h2{font-size:25px;margin:10px 0 8px}#side #ch p#chp{font-size:16px;margin:0}
+#bar{height:6px;background:var(--line);border-radius:3px}#bar i{display:block;height:6px;width:0;background:var(--lit);border-radius:3px}
+#side #step{font-size:14px;margin:6px 0 0}#side #res,#res{font-weight:600;font-size:16px;color:var(--lit);margin:0 0 8px}
+#next{background:var(--ink);border-color:var(--ink);color:var(--deep);margin-left:auto;min-width:112px}#go{background:var(--hot);border-color:var(--hot);color:#2a0905}
+body.g #time .row button{display:none}
+@media(max-width:599px){body.g #cv{height:320px}body.g #cap,body.g #time p{display:none}body.g #read{min-height:0;padding-bottom:4px}}
+@media(max-width:899px){#side{display:contents}#ch{order:-1}#nav{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)}#go{flex:1}}
+@media(max-width:599px){body.g header{padding-block:12px 8px}body.g header p{display:none}body.g #cv{height:290px}}
+@media(max-width:599px){#cv{height:350px}#read{grid-template-columns:auto minmax(0,1fr);align-content:start;min-height:142px}#read>div:last-child{display:contents}#pct{font-size:40px}#stat{line-height:1.2}#cap{grid-column:1/-1}}
+@media(min-width:900px){#cv{height:570px}#app{align-items:start;grid-template-columns:minmax(0,1fr) 320px;gap:28px}}
+</style>
+<header class="in"><div><h1>Apagão em cadeia</h1><p class="soft">Um ataque a um fornecedor chega a todos os que confiam nele. A IA encurta o caminho.</p></div></header>
+<main class="in" id="app">
+<div id="stage">
+ <div id="read"><div class="big" id="pct">100%</div><div><div id="stat">Normal</div><p id="cap" class="soft"></p></div></div>
+ <div style="position:relative"><canvas id="cv" role="img" aria-label="Maquete isométrica de fornecedores e serviços ligados entre si. Os botões de fornecedores têm a mesma função que tocar nos edifícios."></canvas>
+ <div id="view"><button id="rl" aria-label="Rodar para a esquerda">↺</button><button id="rr" aria-label="Rodar para a direita">↻</button><button id="top" aria-pressed="false">Topo</button></div></div>
+ <div id="time"><svg id="curve" aria-hidden="true"></svg>
+ <p class="soft" style="font-size:14px">Serviços disponíveis ao longo de 96 h. Abaixo do tracejado (40%) há apagão.<span id="gh"> A linha fina mostra o mesmo ataque sem IA.</span></p>
+ <input type="range" id="t" min="0" max="96" step="0.25" value="0" aria-label="Hora da simulação">
+ <div class="row"><button id="play">Pausa</button><button id="again">Do início</button><span id="clock">0 h</span></div></div>
+</div>
+<div id="side">
+ <section id="ch" aria-live="polite"><div id="bar"><i></i></div><p id="step" class="soft"></p><h2 id="cht"></h2><p id="res" hidden></p><p id="chp"></p></section>
+ <section id="s-scale"><h2>Escala</h2><div class="row" id="scale" role="group" aria-label="Escala"><button>Empresa</button><button>País</button><button>Vários países</button></div></section>
+ <section id="s-ai"><h2>Inteligência artificial</h2><div class="sw" id="ai"></div></section>
+ <section id="s-sup"><h2>Fornecedores comprometidos</h2><p class="soft">Toque aqui ou nos edifícios da maquete.</p><div class="row" id="sup"></div></section>
+ <section id="s-def"><h2>Defesas</h2><div class="sw" id="def"></div></section>
+ <div id="info" aria-live="polite"></div>
+ <div class="row" id="nav"><button id="prev">Anterior</button><button id="rep">Repetir</button><button id="go">Testar ataque</button><button id="next">Seguinte</button></div>
+</div></main>
+<style>
+#why{background:var(--ink);color:#0b2a31;padding-block:clamp(32px,5vw,60px)}#why .soft{color:#3d5c61}
+#why .in{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:end}
+#why p{margin-top:12px;max-width:60ch}
+#bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;height:240px}
+#bars div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-weight:600}
+#bars i{display:block;background:#0f5561;margin-block:4px;border-radius:3px 3px 0 0}#bars .on i{background:#d93a2b}
+#real{background:var(--deep);padding-block:clamp(32px,5vw,60px)}
+#cases{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-top:24px}
+#cases .big{font-size:40px;font-weight:700;color:var(--lit);margin:4px 0 10px}#cases p+p{margin-top:8px}
+#note{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;max-width:75ch;font-size:15px}
+</style>
+<style>
+#aisec{background:var(--hot);color:#2a0905;padding-block:clamp(32px,5vw,60px)}
+#aisec .top{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:end}
+#aisec .top p{margin-top:12px;max-width:60ch}#ph{display:grid;gap:14px}#ph b{font-weight:600}
+#ph .t{display:flex;margin-top:4px;height:42px}#ph i{display:block;border-right:2px solid var(--hot);font-style:normal}
+#ph i:nth-child(1){background:#7c1d15}#ph i:nth-child(2){background:#4d100b}#ph i:nth-child(3){background:#2a0905}
+#key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}#key span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;background:var(--c)}
+.facts{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:36px}
+.facts .big{font-size:40px;font-weight:700;margin-bottom:6px}#aisec a{color:inherit}.facts p+p{margin-top:6px}
+#aisec .end{margin-top:32px;border-top:1.5px solid #2a0905;padding-top:16px;max-width:75ch}
+</style>
+<section id="aisec"><div class="in"><div class="top"><div><h2>A IA não inventa o ataque, acelera-o</h2>
+<p>As etapas são as mesmas. A IA automatiza a procura de pontos fracos, torna as mensagens de engano mais credíveis e trabalha vários alvos em paralelo. Quem defende fica com menos tempo entre o primeiro sinal e a falha.</p>
+<p>A defesa também a pode usar: detetar desvios mais cedo, isolar sistemas em minutos e dar prioridade às correções.</p></div>
+<div id="ph"></div></div>
+<div class="facts">
+<div><div class="big">29 minutos</div><p>Tempo médio que grupos criminosos levaram em 2025 a passar do primeiro acesso a outro sistema. O caso mais rápido demorou 27 segundos.</p><p><a href="https://www.crowdstrike.com/en-us/blog/crowdstrike-2026-global-threat-report-findings">Fonte: CrowdStrike, 2026</a></p></div>
+<div><div class="big">+89%</div><p>Aumento anual da atividade de atacantes que usam IA, segundo o mesmo relatório. São dados de um fornecedor de segurança.</p><p><a href="https://crowdstrike.com/en-us/press-releases/2026-crowdstrike-global-threat-report">Fonte: CrowdStrike, 2026</a></p></div>
+<div><div class="big">80 a 90%</div><p>Parte de uma campanha de espionagem de 2025 executada por IA, contra cerca de 30 alvos. Os atacantes manipularam o Claude Code, da Anthropic. Poucas intrusões resultaram.</p><p><a href="https://www.anthropic.com/news/disrupting-AI-espionage">Fonte: Anthropic</a></p></div>
+<div><div class="big">169 pacotes</div><p>Componentes npm atingidos em 2026 por um programa que se propaga sozinho, incluindo ferramentas para criar IA. A IA também é um fornecedor partilhado.</p><p><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-shai-hulud-ai-supply-chain-20260517-csa-st/">Fonte: Cloud Security Alliance</a></p></div>
+</div>
+<p class="end">O centro de cibersegurança britânico (NCSC) conclui que o maior efeito da IA será acelerar e ampliar técnicas existentes, mais do que criar novas, e que a adoção entre atacantes ainda é desigual. <a href="https://www.ncsc.gov.uk/collection/annual-review-2026/understanding-threat/ai-impact-cyber-threat">Fonte: NCSC, 2026</a></p>
+</div></section>
+<section id="why"><div class="in"><div><h2>O perigo está no que é partilhado</h2>
+<p>Com um só fornecedor atingido, quase todos os serviços aguentam com perdas. Quando caem vários, os mesmos serviços perdem duas ou três bases ao mesmo tempo e arrastam os que dependem deles.</p>
+<p class="soft">O gráfico mostra o pior momento na escala e com as defesas escolhidas acima. Ligue uma defesa e veja as barras subir.</p></div>
+<div><div id="bars" role="img"></div><p style="text-align:center;margin:4px auto 0">Fornecedores comprometidos</p></div></div></section>
+<section id="real"><div class="in"><h2>Três casos reais, três lições</h2><div id="cases">
+<article><h3>NotPetya, 2017</h3><div class="big">10 mil milhões $</div><p>Prejuízo global estimado, ou mais. O ponto de partida foi a atualização de um programa de contabilidade ucraniano, o M.E.Doc.</p><p>Lição: um alvo num país pode parar empresas em muitos outros, como a Maersk.</p><p><a href="https://cyberlaw.ccdcoe.org/wiki/NotPetya_(2017)">Fonte: CCDCOE</a></p></article>
+<article><h3>SolarWinds, 2020</h3><div class="big">quase 18 000</div><p>Clientes que receberam uma atualização adulterada do software de gestão de redes. O caso foi de intrusão, não de apagão.</p><p>Lição: o mesmo canal que serve para espiar poderia servir para parar.</p><p><a href="https://gao.gov/blog/solarwinds-cyberattack-demands-significant-federal-and-private-sector-response-infographic">Fonte: GAO</a></p></article>
+<article><h3>CrowdStrike, 2024</h3><div class="big">8,5 milhões</div><p>Dispositivos Windows afetados, menos de 1% do total. Não foi um ataque: foi uma atualização defeituosa.</p><p>Lição: basta uma percentagem pequena, se estiver em sítios críticos.</p><p><a href="https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/">Fonte: Microsoft</a></p></article>
+</div><p id="note" class="soft">Modelo ilustrativo, com entidades fictícias. As horas e percentagens servem para mostrar o mecanismo e não são uma previsão. Na realidade, a fase silenciosa pode durar semanas ou meses.</p></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=v=>{v=clamp(v);return v*v*(3-2*v)};
+const hash=n=>{const x=Math.sin(n*127.1+3.7)*43758.5;return x-Math.floor(x)};
+const SUP=['Software','Cloud','Identidade','Telecom','Segurança'];
+const DEF=[['Atualizações faseadas','Poucos clientes recebem a versão adulterada antes de ser detetada.'],['Fornecedor alternativo','Se um falha, outro assegura parte do serviço.'],['Redes segmentadas','A falha de um serviço arrasta menos os vizinhos.'],['Cópias isoladas e testadas','A recuperação começa mais cedo e é mais rápida.']];
+// serviço: [nome, x, y, tipo, fornecedores de que depende, serviços de que depende]
+const C=[-3,-1,1,3];
+const flat=a=>a.map((r,i)=>({n:r[0],x:C[i%4],y:i<4?.6:2.7,k:r[1],d:r[2],l:r[3]}));
+const W=[];['A','B','C','D'].forEach((p,q)=>{const cx=q%2?2.3:-2.3,cy=q<2?-3.1:3.1,b=q*4,D=[[[3,4],[0,3],[1,2,4],[0,2,3]],[[0,3],[1,2],[0,2,4],[1,3]],[[2,4],[0,1,3],[1,2],[0,3,4]],[[1,3],[0,2,4],[2,3],[1,4]]][q];
+ [['Energia','energy',[b+1]],['Banca','bank',[b]],['Saúde','health',[b]],['Transportes','hall',[b,(b+7)%16]]].forEach((s,i)=>W.push({n:s[0],p,x:cx+(i%2?.95:-.95),y:cy+(i<2?-.9:.9),k:s[1],d:D[i],l:s[2]}))});
+const SC=[
+{who:'da empresa',sy:-2,att:[-4.6,-2],plates:[[-4,-.6,8,4.5,'Empresa']],cons:flat([['Vendas','shop',[1,2],[1]],['Faturação','bank',[0,1],[]],['Produção','energy',[0,3,4],[4]],['Email','office',[1,2,4],[]],['Armazém','hall',[0,3],[1]],['Apoio','office',[2,3],[3]],['Pessoal','state',[0,2],[1]],['Entregas','hall',[1,3,4],[4]]])},
+{who:'do país',sy:-2,att:[-4.6,-2],plates:[[-4,-.6,8,4.5,'País']],cons:flat([['Banca','bank',[0,1,2],[1]],['Energia','energy',[3,4],[]],['Saúde','health',[1,2,4],[1,7]],['Transportes','hall',[0,3],[1]],['Comércio','shop',[0,1],[0]],['Estado','state',[0,2,4],[7]],['Escolas','office',[1,2],[7]],['Redes','tower',[3,4],[1]]])},
+{who:'em vários países',sy:0,att:[-4.8,0],plates:['A','B','C','D'].map((p,q)=>[q%2?.4:-4.2,q<2?-4.9:1.3,3.8,3.6,'País '+p]),cons:W}];
+const supPos=(s,i)=>[(i-2)*1.6,SC[s].sy];
+const AI=[['Ataque com IA','Prepara, engana e propaga-se mais depressa, com menos tempo para reagir.'],['Defesa com IA','Deteta e isola mais cedo e acelera a reposição.']];
+const S={s:1,on:[1,1,0,0,0],def:[0,0,0,0],ai:[1,0],ch:0,end:0,res:'',t:.5,play:true,yaw:.7,yawT:.7,el:.6,top:false,sel:null,tour:-1};
+const TM=a=>a?[2,6,1.5]:[5,16,5];let T1=5,T2=16,HOP=5;
+function model(s,on,def,ai=S.ai){const[,b,h]=TM(ai[0]);const c=SC[s].cons,w=(ai[0]?.6:.5)*(def[0]?(ai[0]?.6:.35):1)*(def[1]?.5:1)*(ai[1]?.65:1),k=(def[2]?.12:.5)*(ai[0]?1.2:1)*(ai[1]?.6:1);
+ const L=[c.map(n=>1-n.d.reduce((a,d)=>a*(on[d]?1-w:1),1))];
+ for(let h=1;h<4;h++)L.push(c.map((n,i)=>1-(1-L[0][i])*n.l.reduce((a,j)=>a*(1-k*L[h-1][j]),1)));
+ return{L,b,h,rs:b+(def[3]?16:26)*(ai[1]?.6:1),rd:(def[3]?22:85)*(ai[1]?.6:1)}}
+let M;
+const loss=(m,i,t)=>{let v=0,p=0;m.L.forEach((a,h)=>{v+=(a[i]-p)*sm((t-m.b-(h+hash(i)*.4)*m.h)/(m.h*.5));p=a[i]});return v*(1-sm((t-m.rs-hash(i+9)*6)/m.rd))};
+const serv=(m,s,t)=>{const n=SC[s].cons.length;let a=0;for(let i=0;i<n;i++)a+=loss(m,i,t);return 1-a/n};
+const worst=(s,on,def)=>{const m=model(s,on,def);let v=1;for(let t=0;t<=96;t++)v=Math.min(v,serv(m,s,t));return v};
+const pc=v=>Math.round(v*100)+'%';
+
+const cv=$('cv'),g=cv.getContext('2d');let VW=0,VH=0,sc=1,ox=0,oy=0,cy=1,sy=0,se=.6,ce=.8,hits=[];
+const P=(x,y,z=0)=>[ox+sc*(x*cy-y*sy),oy+sc*((x*sy+y*cy)*se-z*ce)];
+const dep=(x,y)=>x*sy+y*cy;
+const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t))+')';
+const poly=(pts,f,st)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.stroke()}};
+const B={ // caixas: x,y,largura,fundo,base,altura
+bank:[[-.6,-.5,1.2,1,0,.16],[-.48,-.38,.96,.76,.16,.75],[-.56,-.46,1.12,.92,.91,.14]],
+energy:[[-.6,-.5,1.2,1,0,.4],[-.48,-.36,.34,.34,.4,1.25],[.12,-.36,.34,.34,.4,1.25],[-.4,.12,.85,.26,.4,.25]],
+health:[[-.62,-.5,1.24,1,0,.55],[-.4,-.4,.8,.8,.55,.65]],
+hall:[[-.7,-.5,1.4,1,0,.45],[.3,-.4,.32,.32,.45,.75]],
+shop:[[-.62,-.5,1.24,1,0,.5],[-.5,-.4,.5,.8,.5,.3]],
+state:[[-.65,-.55,1.3,1.1,0,.22],[-.5,-.4,1,.8,.22,.5],[-.25,-.22,.5,.44,.72,.5]],
+office:[[-.45,-.42,.9,.84,0,1.2]],
+tower:[[-.5,-.45,1,.9,0,.35],[-.16,-.16,.32,.32,.35,1.35],[-.3,-.3,.6,.6,1.2,.14]],
+sup:[[-.52,-.52,1.04,1.04,0,.2],[-.38,-.38,.76,.76,.2,1.75]]};
+const DAY=[[226,241,234],[143,186,183],[98,149,150]],OFF=[[40,72,79],[26,54,61],[18,43,50]],HOT=[[255,150,134],[255,107,92],[205,68,56]];
+function box(X,Y,b,pal,tgt,m,lit,seed,win){const[x0,y0,w,d,z,h]=b,x=X+x0,y=Y+y0,q=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]],nn=[[0,-1],[1,0],[0,1],[-1,0]];
+ nn.forEach((n,i)=>{const f=n[0]*sy+n[1]*cy;if(f<=.001)return;const a=q[i],c=q[(i+1)%4],side=(n[0]*cy-n[1]*sy)<0?1:2;
+  poly([P(...a,z),P(...c,z),P(...c,z+h),P(...a,z+h)],mix(pal[side],tgt[side],m));
+  if(!win||h<.3||ce<.2)return;const len=Math.hypot(c[0]-a[0],c[1]-a[1]),nc=Math.max(1,Math.round(len/.24)),nr=Math.max(1,Math.floor(h/.24));
+  for(let r=0;r<nr;r++)for(let k=0;k<nc;k++){const u=(k+.25)/nc,v=(k+.75)/nc,za=z+(r+.3)*h/nr,zb=z+(r+.75)*h/nr,L=(u)=>[a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u];
+   poly([P(...L(u),za),P(...L(v),za),P(...L(v),zb),P(...L(u),zb)],hash(seed*31+i*17+r*7+k*3+z*5)<lit?'#ffe28f':'#0d2b32')}});
+ poly(q.map(p=>P(...p,z+h)),mix(pal[0],tgt[0],m));}
+const topZ=k=>Math.max(...B[k].map(b=>b[4]+b[5]));
+let boxes=[];
+function label(x,y,txt,bad,force){const p=P(...x,y);g.font='600 13px Barlow,system-ui,sans-serif';const w=g.measureText(txt).width+10,h=19;let X=clamp(p[0]-w/2,3,VW-w-3),Y=p[1]-h-3;
+ const hit=(X,Y)=>boxes.some(b=>X<b[0]+b[2]+1&&X+w+1>b[0]&&Y<b[1]+h+1&&Y+h+1>b[1]),X0=X,Y0=Y;let bd=1e9;
+ for(let a=-5;a<=7;a++)for(let e=-3;e<=3;e++){const x=clamp(X0+e*12,3,VW-w-3),y=clamp(Y0+a*7,2,VH-h-2),d=Math.abs(a*7)+Math.abs(e*12);if(d<bd&&!hit(x,y)){bd=d;X=x;Y=y}}boxes.push([X,Y,w]);g.fillStyle=bad?'#ff6b5c':'#07242be6';g.beginPath();g.roundRect(X,Y,w,h,4);g.fill();g.fillStyle=bad?'#2a0905':'#f3f1e4';g.textBaseline='middle';g.textAlign='left';g.fillText(txt,X+5,Y+h/2+.5)}
+function line(a,b,col,w,dash){const p=P(...a,.03),q=P(...b,.03);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke();g.setLineDash([])}
+function dot(a,b,u,arc,hot){const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u,z=.15+arc*4*u*(1-u),p=P(x,y,z),s=P(x,y,0);g.fillStyle='#0004';g.beginPath();g.ellipse(...s,4,2.5,0,0,7);g.fill();
+ g.fillStyle=hot?'#ff6b5c':'#ffe7a6';g.beginPath();g.arc(...p,5,0,7);g.fill();if(!hot){g.fillStyle='#d93a2b';g.beginPath();g.arc(...p,2.2,0,7);g.fill()}}
+function draw(){const Z=SC[S.s],t=S.t,D=devicePixelRatio||1;cy=Math.cos(S.yaw);sy=Math.sin(S.yaw);se=Math.sin(S.el);ce=Math.cos(S.el);
+ sc=1;ox=oy=0;const pts=[];Z.plates.forEach(([x,y,w,d])=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].forEach(p=>pts.push(P(...p),P(...p,1.1))));[0,4].forEach(i=>{const p=supPos(S.s,i),o=i?.8:-.8;[-.8,.8].forEach(e=>pts.push(P(p[0]+o,p[1]+e),P(p[0]+o,p[1]+e,2)))});pts.push(P(Z.att[0]-.5,Z.att[1]),P(...Z.att,1.2));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ sc=Math.min((VW-24)/(x1-x0),(VH-62)/(y1-y0));ox=VW/2-sc*(x0+x1)/2;oy=VH/2+4-sc*(y0+y1)/2;
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,VW,VH);boxes=[];hits=[];g.lineWidth=1;
+ const plate=(x,y,w,d,c,e)=>{box(x,y,[0,0,w,d,-.22,.2],[c,e,e],[c,e,e],0,0,0,false)};
+ const ls=Z.cons.map((_,i)=>loss(M,i,t));
+ [...Z.plates.map(p=>[p,[23,82,92],[14,58,66]]),[[-4,Z.sy-.8,8,1.6],[36,104,113],[20,72,80]]].sort((a,b)=>dep(a[0][0]+a[0][2]/2,a[0][1]+a[0][3]/2)-dep(b[0][0]+b[0][2]/2,b[0][1]+b[0][3]/2)).forEach(([p,c,e])=>plate(p[0],p[1],p[2],p[3],c,e));
+ const act=i=>S.on[i]?sm((t*5/T1-2-i*.5)/2.5):0,silent=t>T1&&t<T2;
+ Z.cons.forEach((c,i)=>{c.d.forEach(d=>{const h=S.on[d]&&t>T1+1;line(supPos(S.s,d),[c.x,c.y],h?(t<T2?'#ffb9a8aa':'#ff6b5ccc'):'#7fb3b155',h?2:1)});
+  c.l.forEach(j=>{const o=Z.cons[j],h=t>T2+HOP*.4&&ls[j]>.25;line([o.x,o.y],[c.x,c.y],h?'#ff6b5c99':'#7fb3b140',h?2:1,[4,4])})});
+ S.on.forEach((o,i)=>o&&line(Z.att,supPos(S.s,i),'#ff6b5c88',1.5,[2,5]));
+ const obj=[];
+ obj.push({y:dep(...Z.att),f(){box(...Z.att,[-.3,-.3,.6,.6,0,.6],[[120,30,28],[80,18,18],[56,12,12]],HOT,0,0,0,false);if(S.ai[0])for(let k=0;k<4;k++){const a=t*.9+k*Math.PI/2;box(Z.att[0]+Math.cos(a)*.62,Z.att[1]+Math.sin(a)*.62,[-.1,-.1,.2,.2,.55,.2],HOT,HOT,0,0,0,false)}}});
+ SUP.forEach((n,i)=>{const p=supPos(S.s,i);obj.push({y:dep(...p),f(){B.sup.forEach(b=>box(...p,b,[[250,236,190],[214,196,146],[168,154,116]],HOT,act(i),t>T2&&S.on[i]?.15*sm((t-M.rs)/M.rd*5)+.05:.85,i+50,true));hits.push({s:i,p:P(...p,.9)})}})});
+ Z.cons.forEach((c,i)=>{const l=ls[i];obj.push({y:dep(c.x,c.y),f(){const bs=B[c.k].slice().sort((a,b)=>a[4]-b[4]||dep(a[0]+a[2]/2,a[1]+a[3]/2)-dep(b[0]+b[2]/2,b[1]+b[3]/2));bs.forEach(b=>box(c.x,c.y,b,DAY,OFF,sm(l*1.35),1-l*1.25,i,true));
+  if(c.k=='health'){const z=1.21,q=(a,b,w,h)=>poly([P(c.x+a,c.y+b,z),P(c.x+a+w,c.y+b,z),P(c.x+a+w,c.y+b+h,z),P(c.x+a,c.y+b+h,z)],'#d93a2b');q(-.08,-.26,.16,.52);q(-.26,-.08,.52,.16)}
+  if(S.ai[1]){const q=.82,u=[[-q,-q],[q,-q],[q,q],[-q,q]].map(e=>P(c.x+e[0],c.y+e[1]*.85,.02));g.lineWidth=1.5;poly(u,null,'#9fdcff')}
+  if(S.sel===i){const r=.8;g.lineWidth=2;poly([P(c.x-r,c.y-r*.8),P(c.x+r,c.y-r*.8),P(c.x+r,c.y+r*.8),P(c.x-r,c.y+r*.8)],null,'#ffe7a6')}
+  hits.push({c:i,p:P(c.x,c.y,.5)})}})});
+ obj.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+ S.on.forEach((o,i)=>{if(o&&t<T1+1)dot(Z.att,supPos(S.s,i),clamp((t*5/T1-i*.4)/3.4),.8,true);if(o&&S.ai[0]&&t<T2+3*HOP)for(let k=0;k<4;k++)dot(Z.att,supPos(S.s,i),(t*.55+k/4+i*.13)%1,.5+k*.35,true)});
+ Z.cons.forEach((c,i)=>{if(silent)c.d.forEach(d=>{if(S.on[d]){const u=((t-T1)*2.6/(T2-T1)+hash(i*5+d))%1;if((t-T1)*2.6/(T2-T1)>hash(i*5+d)*.5)dot(supPos(S.s,d),[c.x,c.y],u,.9,false)}});
+  if(t>T2+HOP*.4&&t<T2+HOP*4.4)c.l.forEach(j=>{if(ls[j]>.25){const o=Z.cons[j];dot([o.x,o.y],[c.x,c.y],((t-T2)*1.1/HOP+hash(i+j))%1,.5,true)}})});
+ SUP.forEach((n,i)=>label(supPos(S.s,i),1.95,n,S.on[i]&&t>3));
+ label(Z.att,.8,S.ai[0]?'Atacante + IA':'Atacante',false);
+ if(S.s<2||VW>640)Z.cons.forEach((c,i)=>label([c.x,c.y],topZ(c.k),(ls[i]>=.6?'✕ ':'')+c.n+(ls[i]>.03&&S.s<2&&VW>560?' '+pc(1-ls[i]):''),ls[i]>=.6));
+ if(S.s==2){Z.plates.forEach((p,q)=>{const a=ls.slice(q*4,q*4+4).reduce((x,y)=>x+y)/4;label([p[0]+p[2]/2,p[1]+p[3]/2],VW>640?0:.9,p[4]+' '+pc(1-a),a>=.6)});if(VW<=640&&S.sel!=null){const c=Z.cons[S.sel];label([c.x,c.y],topZ(c.k),c.n,ls[S.sel]>=.6)}}
+ hud(ls);}
+let last={};const put=(id,v)=>{if(last[id]!==v){last[id]=v;$(id).textContent=v}};
+function hud(ls){const t=S.t,v=serv(M,S.s,t),n=S.on.reduce((a,b)=>a+b,0),w=SC[S.s].who;
+ put('pct',pc(v));$('pct').style.color=v<.4?'var(--hot)':v<.95?'var(--lit)':'';
+ put('stat',v<.4?'Apagão digital '+w:v<.7?'Perturbação grave':v<.95?'Serviços degradados':n&&t>T1&&t<T2+HOP*.5?'Parece tudo normal':'Serviços disponíveis');
+ put('cap',!n?(can('sup')?'Nenhum fornecedor comprometido. Toque num para começar.':'Nenhum fornecedor comprometido. Tudo funciona.'):t<T1&&S.ai[0]?'A IA procura pontos fracos em vários fornecedores ao mesmo tempo e encontra uma entrada.':t<T2&&S.ai[0]&&t>=T1?'Código adulterado segue por canais de confiança. O tempo para o detetar encolheu.':t<T1?'O atacante entra no fornecedor, que é a porta menos vigiada para muitos alvos.':t<T2?'O código adulterado segue como uma atualização normal, por um canal de confiança.':t<T2+HOP?'O código é ativado em todos os clientes quase ao mesmo tempo.':t<M.rs?S.ai[0]&&t<T2+4*HOP?'Cascata acelerada: a falha alastra antes de as equipas conseguirem isolar os sistemas.':'Cascata: serviços que não foram atingidos falham porque dependem de outros que caíram.':t<92?'Recuperação: limpar, repor cópias e voltar a confiar, serviço a serviço.':v>.95?'Ao fim de quatro dias, os serviços estão repostos.':'Quatro dias depois, a recuperação ainda não terminou.');
+ put('clock',Math.floor(t)+' h');if(+$('t').value!==t)$('t').value=t;$('t').setAttribute('aria-valuetext',Math.floor(t)+' horas, '+pc(v)+' dos serviços disponíveis');
+ const m=$('mk');if(m){const X=t/96*CW;m.setAttribute('x1',X);m.setAttribute('x2',X)}
+ if(S.sel!=null){const c=SC[S.s].cons[S.sel];put('info',c.n+(c.p?' do país '+c.p:'')+': '+pc(1-ls[S.sel])+' disponível. Precisa de '+c.d.map(d=>SUP[d]).join(', ')+(c.l.length?' e de '+c.l.map(j=>{const o=SC[S.s].cons[j];return o.n+(o.p&&o.p!==c.p?' (país '+o.p+')':'')}).join(', '):'')+'.')}else put('info','Toque num serviço da maquete para ver de quem depende.')}
+let CW=300;
+function curve(){CW=$('curve').clientWidth||300;const H=58,y=v=>4+(1-v)*(H-8),pa=m=>{let d='';for(let t=0;t<=96;t+=.5)d+=(t?'L':'M')+(t/96*CW).toFixed(1)+' '+y(serv(m,S.s,t)).toFixed(1);return d},d=pa(M),any=S.ai[0]||S.ai[1];$('gh').hidden=!any;
+ $('curve').innerHTML=`<path d="${d}L${CW} ${H}L0 ${H}Z" fill="#17525c"/><line x1="0" x2="${CW}" y1="${y(.4)}" y2="${y(.4)}" stroke="#ff6b5c" stroke-dasharray="3 4"/>${any?`<path d="${pa(model(S.s,S.on,S.def,[0,0]))}" fill="none" stroke="#b5d0cd" stroke-width="1.2"/>`:''}<path d="${d}" fill="none" stroke="#ffe7a6" stroke-width="2"/><line id="mk" y1="0" y2="${H}" stroke="#f3f1e4" stroke-width="2"/>`}
+function bars(){const n=S.on.reduce((a,b)=>a+b,0),ord=[...SUP.keys()].sort((a,b)=>S.on[b]-S.on[a]||a-b),v=[0,1,2,3,4,5].map(k=>worst(S.s,SUP.map((_,i)=>+(ord.indexOf(i)<k)),S.def));
+ $('bars').innerHTML=v.map((x,k)=>`<div class="${k==n?'on':''}"><span>${pc(x)}</span><i style="height:${x*180}px"></i><span>${k}</span></div>`).join('');$('bars').setAttribute('aria-label','Serviço no pior momento: '+v.map((x,k)=>k+' fornecedores, '+pc(x)).join('; '))}
+const press=(sel,f)=>document.querySelectorAll(sel).forEach((b,i)=>b.setAttribute('aria-pressed',!!f(i)));
+function sync(){[T1,T2,HOP]=TM(S.ai[0]);press('#ai button',i=>S.ai[i]);M=model(S.s,S.on,S.def);press('#scale button',i=>S.s==i);press('#sup button',i=>S.on[i]);press('#def button',i=>S.def[i]);$('top').setAttribute('aria-pressed',S.top);{const c=cur();document.body.classList.toggle('g',!c.free);for(const k of['scale','ai','sup','def'])$('s-'+k).hidden=!can(k);
+ $('cht').textContent=c.t;$('chp').textContent=c.p;$('step').textContent=(S.ch+1)+' de '+CH.length;$('bar').firstChild.style.width=(S.ch+1)/CH.length*100+'%';
+ $('res').textContent=S.res||'';$('res').hidden=!S.res;$('prev').disabled=!S.ch;$('next').textContent=S.ch==CH.length-1?'Recomeçar':'Seguinte';
+ $('rep').hidden=!!(c.game||c.free||c.end===0);$('go').hidden=!c.game;const ab=$('ai').children;ab[0].disabled=!!c.game;ab[1].disabled=!!c.game&&full()&&!S.ai[1];document.querySelectorAll('#def button').forEach((b,i)=>b.disabled=!!c.game&&full()&&!S.def[i])}$('play').textContent=S.play?'Pausa':'Reproduzir';curve();bars();kick()}
+let raf=0,pt=0;const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+function tick(n){raf=0;const dt=Math.min(.05,(n-(pt||n))/1000);pt=n;let go=false;
+ if(S.play){S.t+=dt*(S.t<T2?(S.ai[0]?2:3.2):S.t<T2+HOP*4?3.2:9);go=true;if(S.t>=S.end){S.t=S.end;S.play=false;if(cur().game)S.res=result();sync();go=false}}
+ const e=S.top?1.565:VW<560?.82:.6,q=matchMedia('(prefers-reduced-motion:reduce)').matches?1:Math.min(1,(dt||.016)*8);
+ for(const[k,v]of[['yaw',S.yawT],['el',e]]){const d=v-S[k];if(Math.abs(d)>.002){S[k]+=d*q;go=true}else S[k]=v}
+ if(VW)draw();if(go)kick();else pt=0}
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,A3=[1,1,1,0,0];
+const CH=[
+{t:'Poucos fornecedores, muitos serviços',p:'Cada serviço do país assenta em dois ou três fornecedores digitais, e quase todos partilham os mesmos. Toque num serviço para ver de quem depende.',s:1,on:[0,0,0,0,0],ai:[0,0],t0:0,end:0},
+{t:'Uma entrada, muitos alvos',p:'O atacante não precisa de atacar cada serviço. Compromete um fornecedor, e a atualização normal leva o código adulterado a todos os clientes. Durante horas, nada se nota.',s:1,on:[1,0,0,0,0],ai:[0,0],t0:0,end:15.5},
+{t:'A cascata',p:'Quando o código é ativado, falham primeiro os clientes diretos. Depois caem serviços que nem usavam esse fornecedor, porque dependem de outros que caíram.',s:1,on:[1,0,0,0,0],ai:[0,0],t0:15.5},
+{t:'De incidente a apagão',p:'Um fornecedor comprometido degrada o país. Com três, a perturbação é grave. Comprometa mais fornecedores e veja até onde desce.',s:1,on:A3,ai:[0,0],t0:12,show:['sup']},
+{t:'Com IA, o mesmo ataque é mais rápido',p:'A IA procura falhas em vários fornecedores em paralelo e avança sem esperar por pessoas. Neste modelo, a cascata termina em 11 horas em vez de 34. Desligue a IA do ataque para comparar.',s:1,on:A3,ai:[1,0],t0:0,show:['ai']},
+{t:'As fronteiras não travam a cascata',p:'Os mesmos fornecedores servem vários países, e há serviços que dependem dos do país vizinho. Mude a escala para comparar.',s:2,on:[1,1,1,1,1],ai:[1,0],t0:0,show:['scale']},
+{t:'A sua vez: escolha duas medidas',p:'O ataque usa IA e atinge três fornecedores. Sem defesas, o país apaga-se. Tem orçamento para duas medidas: escolha e teste.',s:1,on:A3,ai:[1,0],t0:0,end:0,show:['ai','def'],game:true},
+{t:'Modo livre',p:'O quadro é seu. Mude a escala, os fornecedores, a IA e as defesas, e use a linha do tempo.',free:true}];
+const cur=()=>CH[S.ch],can=k=>cur().free||!!cur().show?.includes(k),E=c=>c.end??(([,b,h])=>b+h*4+2)(TM(S.ai[0]));
+const run=c=>{S.t=c.t0;S.end=E(c);S.play=S.end>S.t&&!RM;if(RM)S.t=S.end};
+function enter(i,quiet){S.ch=i;S.sel=null;S.res='';const c=CH[i];if(c.free){S.t=0;S.end=96;S.play=!RM}else{Object.assign(S,{s:c.s,on:c.on.slice(),ai:c.ai.slice(),def:[0,0,0,0]});run(c)}sync();
+ if(!quiet)up()}
+const up=()=>{if($('ch').getBoundingClientRect().top<0)$('ch').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})};
+const changed=()=>{const c=cur();if(c.free){if(S.t>=96){S.t=0;S.play=!RM}}else if(c.game){S.t=0;S.end=0;S.play=false;S.res=''}else run(c);sync()};
+const full=()=>S.def.reduce((a,b)=>a+b,0)+S.ai[1]>=2,over=()=>{S.res='Só cabem duas medidas. Desligue uma para trocar.';sync()};
+const WG=(def,a)=>{const m=model(S.s,S.on,def,[1,a]);let v=1;for(let t=0;t<=96;t+=.5)v=Math.min(v,serv(m,S.s,t));return v};
+function result(){const v=WG(S.def,S.ai[1]);let best=0;for(let x=0;x<5;x++)for(let y=x+1;y<5;y++){const d=[0,1,2,3].map(k=>+(k==x||k==y));best=Math.max(best,WG(d,+(y==4)))}
+ return'No pior momento ficaram '+pc(v)+' dos serviços. '+(v<.4?'Não evitou o apagão.':'Evitou o apagão.')+(v>=best-.005?' É a melhor combinação possível.':' A melhor combinação chega a '+pc(best)+'.')}
+$('sup').innerHTML=SUP.map(n=>`<button>${n}</button>`).join('');
+$('def').innerHTML=DEF.map(d=>`<button>${d[0]}<span>${d[1]}</span></button>`).join('');
+$('ai').innerHTML=AI.map(d=>`<button>${d[0]}<span>${d[1]}</span></button>`).join('');
+document.querySelectorAll('#ai button').forEach((b,i)=>b.onclick=()=>{if(cur().game){if(!i)return;if(!S.ai[1]&&full())return over()}S.ai=S.ai.map((v,k)=>k==i?1-v:v);changed()});
+$('ph').innerHTML=[['Sem IA',0],['Com IA no ataque',1]].map(([n,a])=>{const[x,y,h]=TM(a),v=[x,y-x,3.5*h],T=v.reduce((p,q)=>p+q);return`<div><b>${n}: ${String(Math.round(T))} h até ao fim da cascata</b><div class="t">${v.map(q=>`<i style="width:${q/33.5*100}%"></i>`).join('')}</div></div>`}).join('')+'<div id="key"><span style="--c:#7c1d15">Entrada</span><span style="--c:#4d100b">Distribuição silenciosa</span><span style="--c:#2a0905">Cascata</span></div><div style="font-size:15px">Tempos do modelo, para ilustrar.</div>';
+const togg=i=>{S.on=S.on.map((v,k)=>k==i?1-v:v);changed()};
+document.querySelectorAll('#scale button').forEach((b,i)=>b.onclick=()=>{Object.assign(S,{s:i,sel:null});changed()});
+document.querySelectorAll('#sup button').forEach((b,i)=>b.onclick=()=>togg(i));
+document.querySelectorAll('#def button').forEach((b,i)=>b.onclick=()=>{if(cur().game&&!S.def[i]&&full())return over();S.def[i]=1-S.def[i];changed()});
+$('play').onclick=()=>{if(S.t>=S.end)S.t=0;S.play=!S.play;sync()};
+$('again').onclick=()=>{S.t=0;S.play=true;sync()};
+$('prev').onclick=()=>enter(S.ch-1);$('next').onclick=()=>enter(S.ch==CH.length-1?0:S.ch+1);
+$('rep').onclick=()=>{run(cur());sync()};$('go').onclick=()=>{S.res='';S.t=0;S.end=E({});S.play=!RM;if(RM){S.t=S.end;S.res=result()}sync();up()};
+$('t').oninput=e=>{S.t=+e.target.value;S.play=false;$('play').textContent='Reproduzir';kick()};
+$('rl').onclick=()=>{S.yawT-=Math.PI/4;kick()};$('rr').onclick=()=>{S.yawT+=Math.PI/4;kick()};
+$('top').onclick=()=>{S.top=!S.top;if(S.top){S.back=S.yawT;S.yawT=Math.round(S.yawT/(2*Math.PI))*2*Math.PI}else S.yawT=S.back??.7;sync()};
+let dr=null;cv.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,w:S.yawT,m:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;const d=e.clientX-dr.x;if(Math.abs(d)>6)dr.m=true;if(dr.m){S.yaw=S.yawT=dr.w-d*.008;kick()}};
+cv.onpointercancel=()=>dr=null;
+cv.onpointerup=e=>{const m=dr&&!dr.m&&Math.abs(e.clientY-dr.y)<8;dr=null;if(!m)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=Math.max(26,sc*.9);hits.forEach(h=>{const d=Math.hypot(h.p[0]-x,(h.p[1]-y)*.75);if(d<bd){bd=d;b=h}});
+ if(b&&b.s!=null){if(can('sup'))togg(b.s)}else{S.sel=b?b.c:null;kick()}};
+const boot=d=>{const old=d&&d.on&&d.ch!=null;if(old)Object.assign(S,d);
+ const ro=new ResizeObserver(()=>{VW=cv.clientWidth;VH=cv.clientHeight;const D=devicePixelRatio||1;cv.width=VW*D;cv.height=VH*D;curve();kick()});ro.observe(cv);old?sync():enter(0,1);document.fonts?.ready.then(kick)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
