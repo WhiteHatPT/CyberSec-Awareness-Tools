@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apagão por camadas</title>
+<meta name="claude:search" content="Simulação interativa em vista isométrica de um ataque à cadeia de fornecimento digital, organizada por camadas: cloud e sistemas operativos, frameworks e componentes, software de setor e, no topo, serviços de seis setores em quatro regiões do mundo. A pessoa escolhe o ponto de entrada, liga a IA e as defesas, e segue um contador de dias e horas, com tempos calibrados em casos reais e uma pausa com painel no início de cada fase, enquanto as luzes se apagam. Fundo verde-petróleo noturno com coral. Também: supply chain attack, efeito dominó, apagão digital global.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b3038;--deep:#07242b;--ink:#f3f1e4;--soft:#b5d0cd;--line:#2f626a;--hot:#ff6b5c;--lit:#ffe7a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(26px,3vw,34px)}h3{font-size:21px}p{margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,40px)}
+button{font:600 16px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--soft)}:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--deep)}
+a{color:var(--lit)}.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<style>
+header{padding-block:20px 14px}header p{margin:4px 0 14px;max-width:70ch}
+#app{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-bottom:36px}
+#stage{background:var(--deep);border-radius:10px;overflow:hidden}
+#read{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:end;padding:14px 16px 6px}
+#day{font-size:clamp(44px,8vw,60px);font-weight:700}#hour{font-size:26px;font-weight:600;margin-left:10px;color:var(--lit);font-variant-numeric:tabular-nums}
+#glob{text-align:right;font-size:14px;line-height:1.2}#pct{display:block;font-size:36px;font-weight:700}
+#msg{grid-column:1/-1;min-height:96px}#stat{font-size:19px;font-weight:600}#cap{line-height:1.4;font-size:17px;margin-top:2px;max-width:60ch}
+#cvw{position:relative}#cv{display:block;width:100%;height:340px;touch-action:pan-y;cursor:grab}
+#view{position:absolute;right:10px;bottom:8px;display:flex;gap:6px}#view button{padding:8px 12px}#view button:not([aria-pressed=true]){background:var(--deep)}
+#gate{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#07242b66;padding:12px}#gate[hidden]{display:none}
+#gp{background:#0b3038f0;border:1.5px solid var(--lit);border-radius:10px;padding:16px 18px 18px;width:min(100%,350px);text-align:center;box-shadow:0 10px 36px #000a}
+#gf{color:var(--lit);font-weight:600;font-size:15px}#gt{font-size:27px;margin:4px 0 8px}#gd{font-size:16px;line-height:1.4;margin-bottom:14px}#gb{background:var(--hot);border-color:var(--hot);color:#2a0905;min-width:160px;font-size:17px}
+#time{padding:10px 16px 14px;border-top:1px solid var(--line)}#time p{font-size:14px}
+#curve{display:block;width:100%;height:62px}
+#t{width:100%;height:32px;margin:0;accent-color:var(--hot);display:block}
+#ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:6px 0 10px}#ms button{text-align:left;padding:6px 10px;font-weight:400;font-size:14px;line-height:1.3}#ms b{display:block;font-weight:600}#ms span{font-variant-numeric:tabular-nums;color:var(--lit)}
+#spd button{padding:8px 10px;font-size:15px}
+#play{background:var(--hot);border-color:var(--hot);color:#2a0905;min-width:112px}
+#side{display:grid;gap:22px;align-content:start}#side h2{font-size:22px;margin-bottom:8px}#side h3{font-size:16px;font-family:inherit;font-weight:500;color:var(--soft);margin:10px 0 6px}
+#scen button[aria-pressed=true],#ent button[aria-pressed=true],#ai [aria-pressed=true]:first-child{background:var(--hot);border-color:var(--hot);color:#2a0905}
+#ai [aria-pressed=true]:last-child{background:#9fdcff;border-color:#9fdcff}
+.sw{display:grid;gap:8px}.sw button{text-align:left}.sw span{display:block;font-weight:400;font-size:14px;line-height:1.35;margin-top:2px}
+#info{border-top:1px solid var(--line);padding-top:12px;min-height:96px;font-size:15px}
+#day,#hour{white-space:nowrap}
+@media(max-width:599px){header{padding-block:14px 10px}header p{display:none}header h1{margin-bottom:10px}#scen{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}#scen button{flex:none}
+#day{font-size:40px}#hour{font-size:22px;margin-left:8px}#glob{max-width:100px}#pct{font-size:32px}#msg{min-height:122px}#read{padding-top:10px}}
+@media(min-width:900px){#cv{height:560px}#app{grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}}
+</style>
+<header class="in"><h1>Apagão em cadeia</h1><p class="soft">O mundo digital assenta numa pilha partilhada. O ponto onde o ataque entra decide até onde chega e quanto tempo dura.</p>
+<div class="row" id="scen" role="group" aria-label="Cenários"></div></header>
+<main class="in" id="app">
+<div id="stage">
+ <div id="read"><div><span class="big" id="day">Dia 1</span><span class="big" id="hour">00:00</span></div>
+ <div id="glob"><span class="big" id="pct">100%</span>dos serviços no mundo</div>
+ <div id="msg"><div id="stat"></div><p id="cap"></p></div></div>
+ <div id="cvw"><canvas id="cv" role="img" aria-label="Maquete isométrica em escada. Na base, cloud e sistemas operativos. Acima, frameworks e componentes, depois o software de cada setor e, no topo, os serviços de seis setores em quatro regiões do mundo. Os botões de ponto de entrada têm a mesma função que tocar nas peças."></canvas>
+ <div id="gate" hidden><div id="gp" role="group" aria-live="polite" aria-labelledby="gt"><p id="gf"></p><h3 id="gt"></h3><p id="gd"></p><button id="gb">Continuar</button></div></div>
+ <div id="view"><button id="rl" aria-label="Rodar para a esquerda">↺</button><button id="rr" aria-label="Rodar para a direita">↻</button><button id="top" aria-pressed="false">Topo</button></div></div>
+ <div id="time"><svg id="curve" aria-hidden="true"></svg>
+ <input type="range" id="t" min="0" max="504" step="1" value="0" aria-label="Momento da simulação">
+ <div id="ms" role="group" aria-label="Marcos. Tocar salta para esse momento."></div>
+ <p class="soft">Serviços disponíveis no mundo ao longo de <span id="hz">21</span> dias. Abaixo do tracejado (40%) há apagão.<span id="gh"> A linha fina mostra o mesmo ataque sem IA.</span></p>
+ <div class="row" style="margin-top:10px;align-items:center"><button id="play">Pausa</button><button id="again">Do início</button><button id="dp" aria-pressed="true">Pausa em cada fase</button><div class="row" id="spd" role="group" aria-label="Velocidade" style="margin-left:auto;gap:4px"><button>Lenta</button><button>Normal</button><button>Rápida</button></div></div></div>
+</div>
+<div id="side">
+ <section><h2>Ponto de entrada</h2><p class="soft" style="font-size:15px">Toque aqui ou nas peças da maquete. Pode comprometer várias.</p><div id="ent"></div></section>
+ <section><h2>Inteligência artificial</h2><div class="sw" id="ai"></div></section>
+ <section><h2>Defesas</h2><div class="sw" id="def"></div></section>
+ <div id="info" aria-live="polite"></div>
+</div></main>
+<style>
+#why{background:var(--ink);color:#0b2a31;padding-block:clamp(32px,5vw,60px)}#why .soft{color:#3d5c61}
+#why p{margin-top:12px;max-width:68ch}#cmp{display:grid;gap:18px;margin-top:28px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 20px;align-items:center}.cr b{font-weight:600;font-size:18px}
+.cr .bar{height:30px;background:#c9cdbd;border-radius:3px}.cr .bar i{display:block;height:30px;background:#0f5561;border-radius:3px}
+.cr.low .bar i{background:#d93a2b}.cr .big{font-size:26px;font-weight:700}
+@media(min-width:760px){.cr{grid-template-columns:190px minmax(0,1fr) 300px}}
+#aisec{background:var(--hot);color:#2a0905;padding-block:clamp(32px,5vw,60px)}
+#aisec .top{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:end}
+#aisec .top p{margin-top:12px;max-width:60ch}#ph{display:grid;gap:12px}#ph b{font-weight:600}
+#ph i{display:block;height:14px;margin-top:3px;background:#7c1d15;border-radius:2px}#ph i+i{background:#2a0905}
+.facts{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:36px}
+.facts .big{font-size:40px;font-weight:700;margin-bottom:6px}#aisec a{color:inherit}.facts p+p{margin-top:6px}
+#aisec .end{margin-top:32px;border-top:1.5px solid #2a0905;padding-top:16px;max-width:75ch}
+#real{background:var(--deep);padding-block:clamp(32px,5vw,60px)}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}tr.g td{color:var(--lit);font-weight:600;padding-top:22px;border-bottom:1.5px solid var(--soft)}.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft)}.stack td:empty{display:none}.stack tr.g td{padding-inline-start:0;padding-top:14px}.stack tr.g td::before{content:none}}
+#cases h3{color:var(--soft);font-family:inherit;font-weight:500;font-size:16px;border-bottom:1px solid var(--line);padding-bottom:8px}
+#cases article{margin-top:18px}#cases h4{margin:0;font-size:18px;font-weight:600}
+#cases .big{font-size:36px;font-weight:700;color:var(--lit);margin:2px 0 8px}#cases p+p{margin-top:6px}
+#note{margin-top:32px;border-top:1px solid var(--line);padding-top:16px;max-width:75ch;font-size:15px}
+</style>
+<section id="why"><div class="in"><h2>Cada camada falha de maneira diferente</h2>
+<p>A cloud cai e volta em horas. Um sistema operativo atinge todos os setores numa hora e leva dias a reparar, máquina a máquina. Um componente embebido espalha-se em silêncio durante semanas e demora meses a encontrar. O software de um setor apaga esse setor em todas as regiões.</p>
+<p class="soft">Valores do modelo para um só ponto de entrada, com a IA e as defesas escolhidas acima. Os tempos seguem os casos reais da tabela no fim da página. O alcance é uma hipótese: nenhum caso real derrubou um fornecedor inteiro.</p>
+<div id="cmp"></div></div></section>
+<section id="aisec"><div class="in"><div class="top"><div><h2>A IA não inventa o ataque, acelera-o</h2>
+<p>As etapas são as mesmas. A IA automatiza a procura de pontos fracos, torna as mensagens de engano mais credíveis e trabalha vários alvos em paralelo. Quem defende fica com menos tempo entre o primeiro sinal e a falha.</p>
+<p>A defesa também a pode usar: detetar desvios mais cedo, isolar sistemas em minutos e dar prioridade às correções.</p></div>
+<div><p style="font-weight:600;margin-bottom:10px">Fase silenciosa em cada camada, sem IA e com IA</p><div id="ph"></div><p style="font-size:15px;margin-top:10px">Os tempos sem IA vêm de casos reais. A redução para um terço com IA é uma hipótese do modelo.</p></div></div>
+<div class="facts">
+<div><div class="big">29 minutos</div><p>Tempo médio que grupos criminosos levaram em 2025 a passar do primeiro acesso a outro sistema. O caso mais rápido demorou 27 segundos.</p><p><a href="https://www.crowdstrike.com/en-us/blog/crowdstrike-2026-global-threat-report-findings">Fonte: CrowdStrike, 2026</a></p></div>
+<div><div class="big">+89%</div><p>Aumento anual da atividade de atacantes que usam IA, segundo o mesmo relatório. São dados de um fornecedor de segurança.</p><p><a href="https://crowdstrike.com/en-us/press-releases/2026-crowdstrike-global-threat-report">Fonte: CrowdStrike, 2026</a></p></div>
+<div><div class="big">80 a 90%</div><p>Parte de uma campanha de espionagem de 2025 executada por IA, contra cerca de 30 alvos. Os atacantes manipularam o Claude Code, da Anthropic. Poucas intrusões resultaram.</p><p><a href="https://www.anthropic.com/news/disrupting-AI-espionage">Fonte: Anthropic</a></p></div>
+</div>
+<p class="end">O centro de cibersegurança britânico (NCSC) conclui que o maior efeito da IA será acelerar e ampliar técnicas existentes, mais do que criar novas, e que a adoção entre atacantes ainda é desigual. <a href="https://www.ncsc.gov.uk/collection/annual-review-2026/understanding-threat/ai-impact-cyber-threat">Fonte: NCSC, 2026</a></p>
+</div></section>
+<section id="real"><div class="in"><h2>De onde vêm os tempos</h2>
+<p class="soft" style="max-width:70ch;margin-top:10px">Casos reais que serviram de referência para cada camada, e o valor usado no modelo.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Caso</th><th>Em silêncio</th><th>Até repor</th><th>Fonte</th></tr></thead><tbody>
+<tr class="g"><td colspan="4">Cloud. No modelo: impacto numa hora, reposição em cerca de 18 horas.</td></tr>
+<tr><td>AWS, 2025 (falha, não ataque)</td><td>Sem fase silenciosa</td><td>Mais de 15 horas</td><td><a href="https://www.thousandeyes.com/blog/aws-outage-analysis-october-20-2025">ThousandEyes</a></td></tr>
+<tr><td>Quota de mercado, 3.º trimestre de 2026</td><td></td><td>Amazon 26%, Microsoft 19%, Google 16%</td><td><a href="https://techinsights.com/blog/global-cloud-market-q3-2026-growth">TechInsights</a></td></tr>
+<tr class="g"><td colspan="4">Sistema operativo. No modelo: impacto em 78 minutos, reposição ao longo de 10 dias.</td></tr>
+<tr><td>CrowdStrike, 2024 (falha, não ataque)</td><td>78 minutos até retirar a atualização, com 8,5 milhões de dispositivos atingidos</td><td>97% ao fim de 5 dias, 99% ao fim de 10</td><td><a href="https://www.theregister.com/2024/07/25/crowdstrike_timeline/">The Register</a>, <a href="https://www.crowdstrike.com/blog/statement-on-falcon-content-update-for-windows-hosts/">CrowdStrike</a></td></tr>
+<tr class="g"><td colspan="4">Componente. No modelo: 5 semanas em silêncio, reposição ao longo de 8 semanas.</td></tr>
+<tr><td>XZ Utils, 2024</td><td>Cerca de 5 semanas, da versão adulterada à descoberta</td><td>Travado antes das versões estáveis</td><td><a href="https://www.securityweek.com/supply-chain-attack-major-linux-distributions-impacted-by-xz-utils-backdoor/">SecurityWeek</a></td></tr>
+<tr><td>SolarWinds, 2020</td><td>Cerca de 9 meses, de março a dezembro</td><td></td><td><a href="https://www.csoonline.com/article/570537/the-solarwinds-hack-timeline-who-knew-what-and-when.html">CSO</a></td></tr>
+<tr><td>Log4j, 2021</td><td>Ataques em horas</td><td>Cinco anos depois, 10% dos downloads ainda são vulneráveis</td><td><a href="https://www.sonatype.com/blog/five-years-later-known-log4shell-downloads-persist">Sonatype</a></td></tr>
+<tr class="g"><td colspan="4">Software de setor. No modelo: 9 dias em silêncio, reposição ao longo de 6 semanas.</td></tr>
+<tr><td>Change Healthcare, 2024</td><td>9 dias, da entrada ao ransomware</td><td>Meses. O serviço central só voltou em pleno em novembro</td><td><a href="https://techcrunch.com/2025/01/27/how-the-ransomware-attack-at-change-healthcare-went-down-a-timeline/">TechCrunch</a>, <a href="https://www.kaspersky.com/blog/unitedhealth-ransomware-attack/53065/">Kaspersky</a></td></tr>
+<tr><td>CDK Global, 2024</td><td></td><td>Cerca de 2 semanas, para quase 15 000 concessionários</td><td><a href="https://www.wral.com/archive/21507920/">CNN, via WRAL</a></td></tr>
+<tr><td>Maersk (NotPetya), 2017</td><td></td><td>10 dias para reinstalar 45 000 computadores e 4 000 servidores</td><td><a href="https://www.theregister.com/2018/01/25/after_notpetya_maersk_replaced_everything">The Register</a></td></tr>
+<tr class="g"><td colspan="4">Referência geral</td></tr>
+<tr><td>Intrusões investigadas em 2025</td><td>Mediana de 14 dias até à deteção. Em espionagem, 122 dias</td><td></td><td><a href="https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026">Mandiant</a></td></tr>
+</tbody></table></div>
+<p id="note" class="soft">Modelo ilustrativo, com fornecedores e produtos fictícios. Os tempos seguem os casos acima. As percentagens de serviços afetados são hipóteses, porque não existe uma medida real do alcance mundial de cada caso. A redução dos tempos com IA também é uma hipótese.</p></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),sm=v=>{v=clamp(v);return v*v*(3-2*v)};
+const hash=n=>{const x=Math.sin(n*127.1+3.7)*43758.5;return x-Math.floor(x)},pc=v=>Math.round(v*100)+'%';
+const SECT=['Banca','Saúde','Transportes','Energia','Retalho','Estado'],REG=['Ásia-Pacífico','Américas','Europa','África'];
+// camadas de entrada: [silêncio, subida, espera até repor, duração da reposição] em horas, a partir de casos reais (ver a tabela no fim da página); ai = silêncio com IA (hipótese)
+// p = forma da reposição (maior = quase tudo volta cedo, com cauda longa)
+const TIER=[{n:'Cloud',tm:[1,2,5,10],p:2,ai:.5},{n:'Sistema operativo',tm:[1.3,2,12,228],p:6,ai:.5},{n:'Componente',tm:[840,24,72,1344],p:2,ai:280},{n:'Software de setor',tm:[216,6,72,1008],p:3,ai:72}];
+const N=[['Cloud A',0],['Cloud B',0],['Cloud C',0],['SO 1',1],['SO 2',1],['Framework web',2],['Biblioteca de cifra',2],['Módulo de registos',2],['Pacotes abertos',2],['Agente de segurança',2],...SECT.map(s=>[s,3])];
+// de que peças depende o software de cada setor: [peça, peso]
+const VD=[[[4,.5],[6,.7],[7,.7]],[[0,.6],[3,.4],[5,.6],[7,.7]],[[1,.7],[5,.6],[8,.6]],[[3,.5],[9,.6],[6,.5]],[[0,.5],[3,.4],[5,.5],[8,.6],[9,.4]],[[2,.6],[5,.6],[6,.5],[7,.6]]];
+const AD=[[.6,.8,.85,.5],[.5,.85,.8,.4],[.75,.8,.85,.7],[.6,.7,.6,.5],[.7,.85,.8,.5],[.6,.6,.7,.5]]; // adoção do software de setor por região
+const RC=[[[1,.2],[2,.2],[0,.15]],[[0,.35],[1,.2],[2,.15]],[[0,.28],[1,.25],[2,.12]],[[0,.25],[1,.15],[2,.15]]],SF=[.8,1,1,.4,1,.6]; // clouds por região, peso por setor
+const O1=[.45,.5,.5,.5,.45,.5],O2=[.4,.25,.25,.2,.25,.3],AG=[.35,.35,.4,.2,.25,.3];
+const XS=[[[3,.4],[5,.15]],[[3,.4],[5,.2]],[[3,.4],[0,.15]],[[5,.1]],[[0,.4],[2,.3],[3,.35]],[[3,.35],[0,.2]]]; // dependências entre setores
+const CELL=[];for(let r=0;r<4;r++)for(let s=0;s<6;s++)CELL.push({r,s,d:[[10+s,AD[s][r]],...RC[r].map(([n,w])=>[n,w*SF[s]]),[3,O1[s]],[4,O2[s]],[9,AG[s]],[5+(s+r)%4,.25]]});
+const AI=[['Ataque com IA','Encurta a fase silenciosa e alarga o alcance.'],['Defesa com IA','Deteta e isola mais cedo e acelera a reposição.']];
+const DEF=[['Atualizações faseadas','Menos sistemas recebem a versão adulterada antes de ser detetada.'],['Multicloud e alternativas','Se uma cloud ou um produto falha, outro assegura parte do serviço.'],['Inventário de componentes','Saber onde cada componente está embebido encurta a correção.'],['Planos de contingência','Os setores aguentam melhor a falha dos vizinhos e repõem mais cedo.']];
+const SCEN=[['Cloud',[0]],['Sistema operativo',[3]],['Componente',[7]],['Software de setor',[11]],['Combinado',[0,3,7]]];
+const S={on:N.map((_,i)=>+(i==0)),ai:[0,0],def:[0,0,0,0],sp:1,dp:true,ack:-1,gate:null,t:0,play:true,yaw:.3,yawT:.3,el:.62,top:false,sel:null};
+function model(on,ai,def){const b=(ai[0]?1.15:1)*(ai[1]?.7:1),u=def[0]?.5:1,wm=[b*(def[1]?.4:1),b*u,b*u*(def[2]?.85:1),b*u*(def[1]?.7:1)],k=(def[3]?.35:1)*(ai[0]?1.15:1);
+ const tm=TIER.map((T,i)=>{let[d,up,r,q]=T.tm;if(ai[0])d=T.ai;if(i==2&&def[2]){r=24;q*=.4}if(def[3])q*=.7;if(ai[1]){r*=.6;q*=.8}return[d,up,d+up+r,q,T.p]});
+ const W=(m,w)=>Math.min(.97,w*wm[N[m][1]]);
+ const act=(n,t)=>{if(!on[n])return 0;const[d,up,r,q,p]=tm[N[n][1]];return sm((t-d)/up)*Math.pow(1-clamp((t-r)/q),p)};
+ const heat=(n,t)=>n<10?act(n,t):1-(1-Math.min(1,act(n,t)*wm[3]))*VD[n-10].reduce((a,[m,w])=>a*(1-W(m,w)*act(m,t)),1);
+ const direct=(c,t)=>1-CELL[c].d.reduce((a,[m,w])=>a*(1-(m<10?W(m,w)*act(m,t):w*heat(m,t))),1);
+ const loss=(c,t)=>{const{r,s}=CELL[c];return 1-(1-direct(c,t))*XS[s].reduce((a,[j,w])=>a*(1-Math.min(.9,w*k)*direct(r*6+j,t-8)),1)};
+ return{tm,act,heat,loss,serv:t=>{let a=0;for(let c=0;c<24;c++)a+=loss(c,t);return 1-a/24}}}
+const scan=(m,h,n=252)=>{const a=[];for(let i=0;i<=n;i++)a.push(m.serv(i*h/n));return a},coarse=m=>scan(m,4800,800);
+let M,CUR=[],H=504,STEP=2,PH=null,MS=[],Q={};
+const fmtH=h=>h<2?Math.round(h*60)+' min':h<48?h+' h':h%168==0?h/168+' semanas':Math.round(h/24)+' dias';
+const dayOf=t=>Math.floor(Math.min(t,H-.01)/24)+1,clockOf=t=>t>=H?'24:00':String(Math.floor(t%24)).padStart(2,'0')+':'+String(Math.floor(t%1*60)).padStart(2,'0'),when=t=>'Dia '+dayOf(t)+' · '+clockOf(t);
+
+const cv=$('cv'),g=cv.getContext('2d');let VW=0,VH=0,sc=1,ox=0,oy=0,cy=1,sy=0,se=.6,ce=.8,hits=[],boxes=[];
+const P=(x,y,z=0)=>[ox+sc*(x*cy-y*sy),oy+sc*((x*sy+y*cy)*se-z*ce)],dep=(x,y)=>x*sy+y*cy;
+const mix=(a,b,t)=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*clamp(t)))+')';
+const poly=(pts,f,st)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();if(f){g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.stroke()}};
+const ST=[{y:0,d:4,z:2.4,c:[[23,82,92],[14,58,66],[10,46,53]]},{y:4,d:1.5,z:1.6,c:[[31,98,108],[18,68,76],[13,54,61]]},{y:5.5,d:1.5,z:.8,c:[[40,114,124],[23,79,87],[17,63,70]]},{y:7,d:1.5,z:0,c:[[50,130,140],[28,90,98],[21,72,79]]}];
+const POS=N.map((_,n)=>n<5?[(n+.5)*1.2,7.75,0]:n<10?[(n-4.5)*1.2,6.25,.8]:[n-9.5,4.75,1.6]);
+const SH=[[[-.5,-.42,1,.84,0,.34],[-.36,-.3,.72,.6,.34,.2]],[[-.4,-.4,.8,.8,0,.5],[-.22,-.22,.44,.44,.5,.24]],[[-.3,-.3,.6,.6,0,.52]],[[-.38,-.4,.76,.8,0,.56],[-.24,-.26,.48,.52,.56,.22]]];
+const shOf=n=>SH[N[n][1]],topZ=n=>Math.max(...shOf(n).map(b=>b[4]+b[5])),CH=[.5,.42,.36,.56,.34,.46];
+const DAY=[[226,241,234],[143,186,183],[98,149,150]],OFF=[[40,72,79],[26,54,61],[18,43,50]],HOT=[[255,150,134],[255,107,92],[205,68,56]],CRM=[[250,236,190],[214,196,146],[168,154,116]];
+function box(X,Y,Z,b,pal,tgt,m,lit,seed,win){const[x0,y0,w,d,zb,h]=b,x=X+x0,y=Y+y0,z=Z+zb,q=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]],nn=[[0,-1],[1,0],[0,1],[-1,0]];
+ nn.forEach((n,i)=>{const f=n[0]*sy+n[1]*cy;if(f<=.001||ce<.05)return;const a=q[i],c=q[(i+1)%4],side=(n[0]*cy-n[1]*sy)<0?1:2;
+  poly([P(...a,z),P(...c,z),P(...c,z+h),P(...a,z+h)],mix(pal[side],tgt[side],m));
+  if(!win||h<.3||ce<.2)return;const len=Math.hypot(c[0]-a[0],c[1]-a[1]),nc=Math.max(1,Math.round(len/.24)),nr=Math.max(1,Math.floor(h/.22)),Lp=u=>[a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u];
+  for(let r=0;r<nr;r++)for(let k=0;k<nc;k++){const u=(k+.25)/nc,v=(k+.75)/nc,za=z+(r+.3)*h/nr,zb2=z+(r+.75)*h/nr;
+   poly([P(...Lp(u),za),P(...Lp(v),za),P(...Lp(v),zb2),P(...Lp(u),zb2)],hash(seed*31+i*17+r*7+k*3+zb*5)<lit?'#ffe28f':'#0d2b32')}});
+ poly(q.map(p=>P(...p,z+h)),mix(pal[0],tgt[0],m))}
+function label(p,txt,bad,al){g.font='600 13px Barlow,system-ui,sans-serif';const w=g.measureText(txt).width+10,h=19,X0=al=='r'?p[0]-w:al=='l'?p[0]:p[0]-w/2,Y0=al?p[1]-h/2:p[1]-h-3;
+ const hit=(X,Y)=>boxes.some(b=>X<b[0]+b[2]+1&&X+w+1>b[0]&&Y<b[1]+h+1&&Y+h+1>b[1]);let X=clamp(X0,3,VW-w-3),Y=clamp(Y0,2,VH-h-2),bd=1e9;
+ for(let a=-5;a<=6;a++)for(let e=-3;e<=3;e++){const x=clamp(X0+e*12,3,VW-w-3),y=clamp(Y0+a*7,2,VH-h-2),d=Math.abs(a*7)+Math.abs(e*12);if(d<bd&&!hit(x,y)){bd=d;X=x;Y=y}}
+ boxes.push([X,Y,w]);g.fillStyle=bad?'#ff6b5c':'#07242be6';g.beginPath();g.roundRect(X,Y,w,h,4);g.fill();g.fillStyle=bad?'#2a0905':'#f3f1e4';g.textBaseline='middle';g.textAlign='left';g.fillText(txt,X+5,Y+h/2+.5)}
+function draw(){const t=S.t,D=devicePixelRatio||1,wide=VW>=640;cy=Math.cos(S.yaw);sy=Math.sin(S.yaw);se=Math.sin(S.el);ce=Math.cos(S.el);
+ sc=1;ox=oy=0;const pts=[];ST.forEach(s=>[[0,s.y],[6,s.y],[6,s.y+s.d],[0,s.y+s.d]].forEach(p=>pts.push(P(...p,s.z+.8),P(...p,-.5))));
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pl=wide?70:30,pr=wide?150:12,pt=24,pb=10;
+ sc=Math.min((VW-pl-pr)/(x1-x0),(VH-pt-pb)/(y1-y0));ox=pl+(VW-pl-pr)/2-sc*(x0+x1)/2;oy=pt+(VH-pt-pb)/2-sc*(y0+y1)/2;
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,VW,VH);boxes=[];hits=[];g.lineWidth=1;
+ const h=N.map((_,n)=>M.heat(n,t)),L=CELL.map((_,c)=>M.loss(c,t)),ent=n=>S.on[n]?.3+.7*sm(t/(M.tm[N[n][1]][0]*.5+1)):0;
+ const node=n=>{const[x,y,z]=POS[n],m=Math.max(ent(n),n>=10?h[n]*.9:0);shOf(n).forEach(b=>box(x,y,z,b,CRM,HOT,m,h[n]>.5?.12:.85,n+40,true));
+  if(S.ai[0]&&S.on[n])for(let k=0;k<3;k++){const a=t*.22+k*2.09+n;box(x+Math.cos(a)*.56,y+Math.sin(a)*.5,z+topZ(n)+.1,[-.08,-.08,.16,.16,0,.16],HOT,HOT,0,0,0,false)}
+  if(S.sel&&S.sel.n===n){g.lineWidth=2;poly([[-.55,-.5],[.55,-.5],[.55,.5],[-.55,.5]].map(e=>P(x+e[0],y+e[1],z+.02)),null,'#ffe7a6');g.lineWidth=1}
+  hits.push({n,p:P(x,y,z+.3)})};
+ const cell=c=>{const{r,s}=CELL[c],x=s+.5,y=r+.5,l=L[c];box(x,y,2.4,[-.36,-.33,.72,.66,0,CH[s]],DAY,OFF,sm(l*1.35),1-l*1.25,c,true);
+  if(S.sel&&S.sel.c===c){g.lineWidth=2;poly([[-.46,-.44],[.46,-.44],[.46,.44],[-.46,.44]].map(e=>P(x+e[0],y+e[1],2.42)),null,'#ffe7a6');g.lineWidth=1}
+  hits.push({c,p:P(x,y,2.65)})};
+ const LAY=[[...CELL.keys()].map(c=>({y:dep(CELL[c].s+.5,CELL[c].r+.5),f:()=>cell(c)})),...[[10,16],[5,10],[0,5]].map(([a,b])=>N.slice(a,b).map((_,i)=>({y:dep(POS[a+i][0],POS[a+i][1]),f:()=>node(a+i)})))];
+ ST.forEach((s,k)=>{box(0,0,0,[0,s.y,6,s.d,-.5,s.z+.5],s.c,s.c,0,0,0,false);LAY[k].sort((a,b)=>a.y-b.y).forEach(o=>o.f())});
+ // ligações a partir das peças comprometidas
+ const lines=[],add=(n,to,k)=>lines.push([n,[POS[n][0],POS[n][1],POS[n][2]+topZ(n)],to,k]);
+ N.forEach((_,n)=>{if(n<10){if(!S.on[n])return;VD.forEach((d,s)=>d.some(e=>e[0]==n)&&add(n,[POS[10+s][0],POS[10+s][1],1.6+.3],n*9+s));CELL.forEach((c,i)=>c.d.some(e=>e[0]==n&&e[1]>=.2)&&add(n,[c.s+.5,c.r+.5,2.4+.2],n*31+i))}
+  else if(S.on[n]||h[n]>.15)for(let r=0;r<4;r++)add(n,[n-9.5,r+.5,2.4+.2],n*7+r)});
+ g.lineWidth=1.2;lines.forEach(([n,a,b,k])=>{const src=S.on[n]?n:VD[n-10].map(e=>e[0]).find(m=>S.on[m]),tm=M.tm[N[src??n][1]],sil=t<tm[0];
+  g.strokeStyle=sil?'#ffb9a855':'#ff6b5c'+(n>=10&&!S.on[n]?'66':'88');g.beginPath();g.moveTo(...P(...a));g.lineTo(...P(...b));g.stroke();
+  if(t>=tm[2])return;const u=sil?(t/tm[0]*2+hash(k))%1:((t-tm[0])/9+hash(k))%1,p=P(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u);
+  g.fillStyle=sil?'#ffe7a6':'#ff6b5c';g.beginPath();g.arc(...p,sil?3:3.6,0,7);g.fill()});
+ g.lineWidth=1;
+ for(let r=0;r<4;r++){let a=0;for(let s=0;s<6;s++)a+=L[r*6+s];label(P(-.12,r+.5,2.4),REG[r]+' '+pc(1-a/6),a/6>=.6,'r')}
+ N.forEach((nd,n)=>{if(wide||S.on[n]||(S.sel&&S.sel.n===n))label(P(POS[n][0],POS[n][1],POS[n][2]+topZ(n)+.05),nd[0],S.on[n]||(n>=10&&h[n]>=.5))});
+ g.font='600 13px Barlow,system-ui,sans-serif';g.fillStyle='#b5d0cd';g.textBaseline='middle';g.textAlign='left';
+ (wide?['Serviços no mundo','Software de setor','Frameworks e componentes','Cloud e sistemas operativos']:['','Setor','Componentes','Infraestrutura']).forEach((s,k)=>{if(!s)return;const p=P(6.15,ST[k].y+ST[k].d/2,ST[k].z+.1);g.fillText(s,Math.min(p[0],VW-g.measureText(s).width-4),p[1])});
+ hud(L)}
+let seen={};const put=(id,v)=>{if(seen[id]!==v){seen[id]=v;$(id).textContent=v}};
+const names=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a[a.length-1]:a[0]||'nenhum';
+function hud(L){const t=S.t,v=1-L.reduce((a,b)=>a+b)/24,n=S.on.reduce((a,b)=>a+b,0),k=PH&&(PH.find(p=>t<p[1])||PH[PH.length-1])[2],days=H/24;
+ put('day','Dia '+dayOf(t));put('hour',clockOf(t));put('pct',pc(v));$('pct').style.color=v<.4?'var(--hot)':v<.95?'var(--lit)':'';
+ put('stat',v<.4?'Apagão digital global':v<.7?'Perturbação grave':v<.95?'Serviços degradados':k=='sil'?'Parece tudo normal':'Serviços disponíveis');
+ put('cap',!n?'Tudo a funcionar. Escolha um cenário ou toque numa peça da pilha.':!PH?'Com estas defesas, o ataque quase não se nota nos serviços.':t>=H?(v>.95?'Ao fim de '+days+' dias, os serviços estão repostos.':'Ao fim de '+days+' dias, a recuperação ainda não terminou.'):
+  k=='sil'?'Fase silenciosa. A alteração espalha-se pelos canais normais de atualização, sem sinais visíveis.':k=='imp'?'Impacto em cadeia. O que assenta na peça comprometida falha, e os setores arrastam-se uns aos outros.':k=='hold'?'Em baixo. Os serviços ficam assim enquanto a origem não é corrigida.':k=='rec'?'Recuperação. É preciso encontrar, corrigir e repor peça a peça. Quanto mais embebida, mais demora.':'Serviços repostos.');
+ const sl=$('t');if(Math.abs(+sl.value-t)>STEP/4)sl.value=t;sl.setAttribute('aria-valuetext',when(t)+', '+pc(v)+' dos serviços disponíveis');
+ const mk=$('mk');if(mk){const X=t/H*CW;mk.setAttribute('x1',X);mk.setAttribute('x2',X)}
+ const s=S.sel;put('info',!s?'Toque numa peça ou num serviço para ver de quem depende.':s.c!=null?(c=>SECT[c.s]+', '+REG[c.r]+': '+pc(1-L[s.c])+' disponível. Assenta em: software de '+SECT[c.s]+', '+names(c.d.slice(1).filter(e=>e[1]>=.2).map(e=>N[e[0]][0]))+'. Depende também de: '+names(XS[c.s].map(e=>SECT[e[0]]))+'.')(CELL[s.c])
+  :s.n>=10?'Software de '+N[s.n][0]+': usado pelos serviços deste setor em todas as regiões. Assenta em: '+names(VD[s.n-10].map(e=>N[e[0]][0]))+'.'
+  :N[s.n][0]+' ('+TIER[N[s.n][1]].n.toLowerCase()+'). Software de setor que depende desta peça: '+names(SECT.filter((_,k)=>VD[k].some(e=>e[0]==s.n)))+'. Serviços que a usam diretamente: '+CELL.filter(c=>c.d.some(e=>e[0]==s.n&&e[1]>=.2)).length+' de 24.')}
+let CW=300;
+function curve(){CW=$('curve').clientWidth||300;const Hh=62,y=v=>16+(1-v)*(Hh-20),pa=a=>a.map((v,i)=>(i?'L':'M')+(i/(a.length-1)*CW).toFixed(1)+' '+y(v).toFixed(1)).join(''),d=pa(CUR),any=S.ai[0]||S.ai[1],nd=H/24,k=nd<=4?1:nd<=14?2:nd<=35?7:nd<=70?14:28;$('gh').hidden=!any;
+ let tk='';for(let q=k;q<nd-k*.4;q+=k)tk+=`<line x1="${q/nd*CW}" x2="${q/nd*CW}" y1="0" y2="${Hh}" stroke="#2f626a"/><text x="${q/nd*CW+4}" y="11" fill="#b5d0cd" font-size="13">Dia ${q+1}</text>`;
+ $('curve').innerHTML=tk+`<text x="2" y="11" fill="#b5d0cd" font-size="13">Dia 1</text><path d="${d}L${CW} ${Hh}L0 ${Hh}Z" fill="#17525c"/><line x1="0" x2="${CW}" y1="${y(.4)}" y2="${y(.4)}" stroke="#ff6b5c" stroke-dasharray="3 4"/>${any?`<path d="${pa(scan(model(S.on,[0,0],S.def),H))}" fill="none" stroke="#b5d0cd" stroke-width="1.2"/>`:''}<path d="${d}" fill="none" stroke="#ffe7a6" stroke-width="2"/><line id="mk" y1="0" y2="${Hh}" stroke="#f3f1e4" stroke-width="2"/>`}
+const span=t=>t<48?'ao fim de '+fmtH(t<2?t:Math.round(t)):'no dia '+(Math.floor(t/24)+1);
+function prof(m){const c=coarse(m);let last=-1;c.forEach((v,i)=>{if(v<.95)last=i});const h=last<0?72:Math.min(4800,Math.max(72,Math.ceil((last*6*1.12+18)/24)*24)),a=scan(m,h),st=h/252,w=Math.min(...a),ih=a.findIndex(v=>v<.97);let il=-1;a.forEach((v,i)=>{if(v<.95)il=i});
+ const fine=(lo,hi,ok)=>{for(let i=0;i<=48;i++){const t=lo+(hi-lo)*i/48;if(ok(m.serv(t),t))return t}return hi};let tW=a.indexOf(w)*st,wb=w;fine(Math.max(0,tW-st),Math.min(h,tW+st),(v,t)=>{if(v<wb){wb=v;tW=t}});
+ return{h,a,st,w:wb,tW,tH:ih<0?-1:fine((ih-1)*st,ih*st,v=>v<.97),tE:il<0?-1:il>=252?-2:fine(il*st,(il+1)*st,v=>v>=.95)}}
+function segs(a,st){const k=[];let seen=false,up=false;for(let i=0;i<252;i++){const d=a[i+1]-a[i];let c;if(d<-.00025){c='imp';seen=true;up=false}else if(d>.00025){c='rec';up=true}else c=a[i]>=.97?(seen?'end':'sil'):up?'rec':'hold';if(seen&&up&&a[i]>=.95)c='end';k.push(c)}
+ for(let i=1;i<251;i++)if(k[i]!=k[i-1]&&k[i]!=k[i+1])k[i]=k[i-1];
+ const out=[];k.forEach((c,i)=>{const l=out[out.length-1];l&&l[2]==c?l[1]=(i+1)*st:out.push([i*st,(i+1)*st,c,0])});
+ out.forEach(o=>o[3]={sil:6,imp:10,hold:5,rec:11,end:3}[o[2]]*((o[4]=(o[1]-o[0])/st>=2.5)?1:.5));return out}
+function cmp(){$('cmp').innerHTML=SCEN.slice(0,4).map(([nm,[e]])=>{const md=model(N.map((_,i)=>+(i==e)),S.ai,S.def),q=prof(md),w=q.w;
+  return`<div class="cr${w<.4?' low':''}"><b>${nm}: ${N[e][0]}</b><div class="bar" role="img" aria-label="${pc(w)} dos serviços no pior momento"><i style="width:${w*100}%"></i></div><div><span class="big">${pc(w)}</span> no pior momento. ${q.tH<0?'Sem impacto visível.':'Impacto '+span(q.tH)+'. '+(q.tE==-2?'Sem reposição em 200 dias.':'Reposição '+span(q.tE)+'.')}${e>=10?' A '+N[e][0]+' desce a '+pc(1-[0,1,2,3].reduce((x,z)=>x+md.loss(z*6+e-10,q.tW),0)/4)+', em média, nas quatro regiões.':''}</div></div>`}).join('')}
+const press=(sel,f)=>document.querySelectorAll(sel).forEach((b,i)=>b.setAttribute('aria-pressed',!!f(i)));
+function sync(){M=model(S.on,S.ai,S.def);const q=Q=prof(M);H=q.h;STEP=q.st;CUR=q.a;S.t=Math.min(S.t,H);
+ PH=S.on.some(x=>x)&&q.w<.97?segs(CUR,STEP):null;
+ MS=PH?[['Entrada',0],['Primeiro impacto',q.tH],['Pior momento, '+pc(q.w),q.tW],[q.tE==-2?'Sem reposição':'Reposição',q.tE==-2?H:q.tE]]:[];
+ if(S.rm){S.t=PH?q.tW:0;S.rm=0;S.ack=seg()}
+ $('ms').innerHTML=MS.map((m,i)=>`<button data-i="${i}"><b>${m[0]}</b><span>${when(m[1])}</span></button>`).join('');document.querySelectorAll('#ms button').forEach(b=>b.onclick=()=>{S.t=MS[+b.dataset.i][1];S.play=false;S.gate=null;S.ack=seg();ui();kick()});
+ const sl=$('t');sl.max=H;sl.step=STEP;$('hz').textContent=H/24;
+ press('#ai button',i=>S.ai[i]);press('#def button',i=>S.def[i]);press('#ent button',i=>S.on[+document.querySelectorAll('#ent button')[i].dataset.n]);press('#spd button',i=>S.sp==[.5,1,2][i]);
+ press('#scen button',i=>S.on.every((o,n)=>!!o==SCEN[i][1].includes(n)));$('top').setAttribute('aria-pressed',S.top);ui();curve();cmp();kick()}
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const restart=()=>{S.t=0;S.play=!RM;S.rm=RM;S.ack=-1;S.gate=null};
+const seg=()=>{if(!PH)return-1;const i=PH.findIndex(q=>S.t<q[1]);return i<0?PH.length-1:i},dur=h=>h<2?Math.round(h*60)+' minutos':h<48?Math.round(h)+' horas':Math.round(h/24)+' dias';
+function ui(){$('play').textContent=S.play?'Pausa':'Reproduzir';$('dp').setAttribute('aria-pressed',S.dp);const el=$('gate'),gi=S.gate;$('cap').style.visibility=gi==null||!PH?'':'hidden';if(gi==null||!PH){el.hidden=true;return}
+ let f,t,d,b='Continuar';
+ if(gi=='fim'){const v=CUR[252];f=when(H);t='Fim da simulação';d=v>.95?'Ao fim de '+H/24+' dias, os serviços estão repostos.':'Ao fim de '+H/24+' dias, a recuperação ainda não terminou. Restam '+pc(v)+' dos serviços.';b='Repetir'}
+ else{const p=PH[gi],k=p[2],len=p[1]-p[0],lo=Math.min(...CUR.slice(Math.round(p[0]/STEP),Math.round(p[1]/STEP)+1)),again=PH.slice(0,gi).some(q=>q[2]=='imp'),more=PH.slice(gi+1).some(q=>q[2]=='imp'),who=names(S.on.map((o,i)=>o?(i>=10?'software de ':'')+N[i][0]:0).filter(Boolean)),other=S.on.some((o,i)=>{const d=M.tm[N[i][1]][0];return o&&d>p[0]-2*STEP&&d<p[1]}),worst=lo<=Q.w+.015,falling=(PH.slice(gi+1).find(q=>q[2]!='hold')||[])[2]=='imp';
+  f='Fase '+{sil:1,imp:2,hold:3,rec:4,end:5}[k]+' de 5 · '+when(S.t);
+  t={sil:'Entrada silenciosa',imp:!again?'Impacto em cadeia':other?'Nova vaga de impacto':'Cascata entre setores',hold:falling?'Primeiro patamar':worst?'Pior momento':'Fundo desta vaga',rec:'Recuperação',end:'Serviços repostos'}[k];
+  d={sil:'Ponto de entrada: '+who+'. Durante '+dur(len)+', nada se nota nos serviços.',imp:!again?(gi?'':'Ponto de entrada: '+who+'. ')+'O que assenta na peça comprometida começa a falhar.':other?'Outra peça comprometida é ativada, e os serviços voltam a cair.':'Setores que não usavam a peça comprometida falham porque dependem dos que caíram.',hold:'Restam '+pc(lo)+' dos serviços no mundo. '+(falling?'A queda ainda não acabou.':'Ficam assim cerca de '+dur(len)+'.'),rec:'Começa a reposição, peça a peça. Vai demorar cerca de '+dur(len)+'.',end:more?'Os serviços voltam ao normal, mas há outra peça comprometida ainda em silêncio.':'Os serviços voltam ao normal.'}[k];
+  if(!gi)b='Começar'}
+ $('gf').textContent=f;$('gt').textContent=t;$('gd').textContent=d;$('gb').textContent=b;if(el.hidden){el.hidden=false;$('gb').focus({preventScroll:true})}}
+const go_on=()=>{if(S.gate=='fim'){restart();sync()}else{S.ack=S.gate;S.gate=null;S.play=true;ui();kick()}};
+let raf=0,ptm=0;const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+function tick(n){raf=0;const dt=Math.min(.05,(n-(ptm||n))/1000);ptm=n;let go=false;
+ if(S.play){const i=seg(),p=PH&&PH[i];if(S.dp&&p&&(p[4]||p[2]=='imp'||!i)&&i!=S.ack){const first=p[2]=='imp'&&!PH.slice(0,i).some(q=>q[2]=='imp');S.t=!i?p[0]:first&&Q.tH>=p[0]-STEP&&Q.tH<p[1]?Q.tH:p[2]=='hold'&&Math.abs(Q.tW-p[0])<=2*STEP?Q.tW:p[2]=='end'&&Q.tE>0&&Math.abs(Q.tE-p[0])<=2*STEP?Q.tE:p[0];S.t=clamp(S.t,p[0],p[1]-STEP/50);S.play=false;S.gate=i;ui()}
+  else{S.t+=dt*S.sp*(p?(p[1]-p[0])/p[3]:H/12);go=true;if(S.t>=H){S.t=H;S.play=false;go=false;if(S.dp&&PH&&PH[PH.length-1][2]!='end')S.gate='fim';ui()}}}
+ const e=S.top?1.565:VW<560?.7:.62,q=RM?1:Math.min(1,(dt||.016)*8);
+ for(const[k,v]of[['yaw',S.yawT],['el',e]]){const d=v-S[k];if(Math.abs(d)>.002){S[k]+=d*q;go=true}else S[k]=v}
+ if(VW)draw();if(go)kick();else ptm=0}
+$('scen').innerHTML=SCEN.map(s=>`<button>${s[0]}</button>`).join('');
+$('ent').innerHTML=[['Software de setor',10,16],['Frameworks e componentes',5,10],['Cloud e sistemas operativos',0,5]].map(([t,a,b])=>`<h3>${t}</h3><div class="row">${N.slice(a,b).map((n,i)=>`<button data-n="${a+i}">${n[0]}</button>`).join('')}</div>`).join('');
+$('ai').innerHTML=AI.map(d=>`<button>${d[0]}<span>${d[1]}</span></button>`).join('');
+$('def').innerHTML=DEF.map(d=>`<button>${d[0]}<span>${d[1]}</span></button>`).join('');
+$('ph').innerHTML=TIER.slice(1).map(T=>`<div><b>${T.n}: ${fmtH(T.tm[0])} sem IA, ${fmtH(T.ai)} com IA</b><i style="width:100%"></i><i style="width:${T.ai/T.tm[0]*100}%"></i></div>`).join('');
+const togg=n=>{S.on[n]=1-S.on[n];S.sel={n};restart();sync()};
+document.querySelectorAll('#scen button').forEach((b,i)=>b.onclick=()=>{S.on=N.map((_,n)=>+SCEN[i][1].includes(n));S.sel=null;restart();sync()});
+document.querySelectorAll('#ent button').forEach(b=>b.onclick=()=>togg(+b.dataset.n));
+document.querySelectorAll('#ai button').forEach((b,i)=>b.onclick=()=>{S.ai[i]=1-S.ai[i];restart();sync()});
+document.querySelectorAll('#def button').forEach((b,i)=>b.onclick=()=>{S.def[i]=1-S.def[i];restart();sync()});
+document.querySelectorAll('#spd button').forEach((b,i)=>b.onclick=()=>{S.sp=[.5,1,2][i];sync()});
+$('play').onclick=()=>{if(S.gate!=null)return go_on();if(S.t>=H){restart();return sync()}S.play=!S.play;if(S.play&&S.ack<0&&!S.dp)S.ack=seg();ui();kick()};
+$('again').onclick=()=>{restart();S.play=true;sync()};
+$('t').oninput=e=>{S.t=+e.target.value;S.play=false;S.gate=null;S.ack=seg();ui();kick()};
+$('gb').onclick=go_on;$('dp').onclick=()=>{S.dp=!S.dp;if(!S.dp&&S.gate!=null&&S.gate!='fim')go_on();else{if(!S.dp)S.gate=null;ui()}};
+$('rl').onclick=()=>{S.yawT=clamp(S.yawT-.2,-.1,.8);kick()};$('rr').onclick=()=>{S.yawT=clamp(S.yawT+.2,-.1,.8);kick()};
+$('top').onclick=()=>{S.top=!S.top;if(S.top){S.back=S.yawT;S.yawT=0}else S.yawT=S.back??.3;sync()};
+let dr=null;cv.onpointerdown=e=>{dr={x:e.clientX,y:e.clientY,w:S.yawT,m:false};cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!dr)return;const d=e.clientX-dr.x;if(Math.abs(d)>6)dr.m=true;if(dr.m&&!S.top){S.yaw=S.yawT=clamp(dr.w-d*.005,-.1,.8);kick()}};
+cv.onpointercancel=()=>dr=null;
+cv.onpointerup=e=>{const m=dr&&!dr.m&&Math.abs(e.clientY-dr.y)<8;dr=null;if(!m)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=Math.max(24,sc*.6);hits.forEach(h=>{const d=Math.hypot(h.p[0]-x,h.p[1]-y);if(d<bd){bd=d;b=h}});
+ if(b&&b.n!=null)togg(b.n);else{S.sel=b?{c:b.c}:null;kick()}};
+const boot=d=>{if(d&&d.on&&d.on.length==N.length&&d.sp)Object.assign(S,d);else restart();
+ const ro=new ResizeObserver(()=>{VW=cv.clientWidth;VH=cv.clientHeight;const D=devicePixelRatio||1;cv.width=VW*D;cv.height=VH*D;curve();kick()});ro.observe(cv);sync();document.fonts?.ready.then(kick)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
